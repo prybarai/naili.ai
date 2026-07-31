@@ -94,8 +94,7 @@ export async function POST(req: NextRequest) {
         const { error: verr } = await supabaseAdmin.from('contractor_verification_events').insert({
           contractor_id: profileId,
           event_type: 'signup_submitted',
-          status: 'pending',
-          detail: { source: 'for_pros_form' },
+          detail: { source: 'for_pros_form', status: 'pending' },
         });
         if (verr) console.error('verification event insert error:', verr.message);
       }

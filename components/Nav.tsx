@@ -70,6 +70,7 @@ export default function Nav() {
           {isPro ? (
             <>
               <NavLink href="/for-pros" dark>Free Leads</NavLink>
+              <NavLink href="/pro/dashboard" dark>Dashboard</NavLink>
               <NavLink href="/pricing" dark>Pricing</NavLink>
               <NavLink href="/how-it-works" dark>How It Works</NavLink>
               <NavLink href="/trust" dark>Trust</NavLink>
@@ -150,6 +151,7 @@ export default function Nav() {
               {isPro ? (
                 <>
                   <MobileNavLink href="/for-pros" dark>Free Leads</MobileNavLink>
+                  <MobileNavLink href="/pro/dashboard" dark>Dashboard</MobileNavLink>
                   <MobileNavLink href="/pricing" dark>Pricing</MobileNavLink>
                   <MobileNavLink href="/how-it-works" dark>How It Works</MobileNavLink>
                   <MobileNavLink href="/trust" dark>Trust</MobileNavLink>

@@ -23,7 +23,9 @@ const nextConfig = {
   return [
    { source: '/connect', destination: '/for-pros', permanent: false },
    { source: '/pro', destination: '/for-pros', permanent: false },
-   { source: '/pro/:path*', destination: '/for-pros', permanent: false },
+   // Old pro marketing subpages are stale — point them at /for-pros. The
+   // live /pro/dashboard is intentionally NOT redirected so pros can access it.
+   { source: '/pro/success', destination: '/for-pros', permanent: false },
    { source: '/for-contractors', destination: '/for-pros', permanent: false },
    { source: '/dashboard', destination: '/my-projects', permanent: false },
    { source: '/shield', destination: '/vision/start', permanent: false },
@@ -32,7 +34,8 @@ const nextConfig = {
    { source: '/cost-guides', destination: '/', permanent: false },
    { source: '/cost-guides/:path*', destination: '/', permanent: false },
    { source: '/share/:path*', destination: '/my-projects', permanent: false },
-   { source: '/admin/:path*', destination: '/for-pros', permanent: false },
+   // Admin console lives at /admin (protected by API token + middleware).
+   // Not redirected away anymore.
   ];
  },
  images: {

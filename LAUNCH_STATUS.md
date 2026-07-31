@@ -173,3 +173,17 @@ Multi-step request wizard shipped in `components/LeadCaptureForm.tsx` (replaces 
 - `attribution.ts` — end-to-end funnel `lead_created → matched → accepted → prybar_record → prybar_activated → prybar_paid`; `recordAttribution` hard-wired into lead create (soft-fail, never blocks); `getAttributionFunnel()` for the admin dashboard. Naili→Prybar paid conversion is the single KPII.
 
 **All Phase 3/4/5 code fails closed when 007 schema is not live** (returns null/empty/skips) — nothing errors, nothing corrupts, and it lights up the moment the owner runs `007_marketplace_schema.sql`.
+
+---
+
+# PHASES 3/4/5 (cont.) — DASHBOARD + ADMIN + RESPOND FLOW (2026-07-31) ✅ built (schema-gated)
+
+**Contractor respond endpoint** `/api/contractors/leads/[id]/respond`: accept/decline with reason. On ACCEPT → mark match accepted, attribute `accepted`, and push the lead to Prybar via `pushLeadToPrybar` (idempotent, source=naili, `prybar_record` attributed on live delivery) so the pro can quote/schedule/run. On DECLINE → logs routing_log for the worker to reroute to next-best. Auth via contractorId (bridged from auth session later).
+
+**Contractor dashboard** `/pro/dashboard` (+ `/api/contractors/me`): new matched leads with a LIVE response countdown timer, full lead detail (photos, timeline, budget, location), accept/decline (with reason), performance panel (response score, accept rate, reviews, leads won), statuses pending/sent/accepted/won. Honest "not live yet" state when 007 schema absent — never fake leads/metrics. Protected by middleware (requires login). Nav pro-mode + mobile now link to Dashboard.
+
+**Admin console** `/admin` (+ `/api/admin/overview`, `/api/admin/contractors/[id]/review`): Bearer `NAILI_ADMIN_TOKEN` gate (disabled by default → safe). Shows the **Naili → Prybar attribution funnel** (lead_created → matched → accepted → prybar_record → prybar_activated → prybar_paid) with the paid-conversion KPI, pending-verification count, and quarantined-lead count. Review endpoint: approve/reject/request_more_info, sets verification_status (+ is_public, license/insurance verified on approve), writes admin_actions + contractor_verification_events audit trail. Middleware-protected.
+
+**Routing config changed (`next.config.js`):** removed blanket `/pro/:path*` → `/for-pros` redirect (now only stale `/pro/success` redirects) so `/pro/dashboard` is reachable; removed `/admin/:path*` → `/for-pros` redirect so the real admin console lives at `/admin`. Middleware now protects `/my-projects`, `/pro/dashboard`, `/admin`.
+
+**Schema-column fixes** (caught during build vs 007 DDL): `contractor_profiles.contact_name` (single field, not first/last); `admin_actions.action` (not action_type); `contractor_verification_events` has NO `status` column (status moved into `detail` jsonb). All audit-trail inserts now use await+error-check (no `.catch` on supabase builder). Build green: all routes compile.
