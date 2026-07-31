@@ -51,8 +51,8 @@ export default function BelowFoldSections() {
       {/* ═══════════ STATS — Gradient text ═══════════ */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         <div className="nl-stat">
-          <div className="nl-gradient-text nl-stat__value">50+</div>
-          <p className="nl-stat__label">Project Categories</p>
+          <div className="nl-gradient-text nl-stat__value">20</div>
+          <p className="nl-stat__label">Trades Covered</p>
         </div>
         <ProjectCounter />
         <div className="nl-stat">
@@ -80,46 +80,30 @@ export default function BelowFoldSections() {
         ))}
       </div>
 
-      {/* ═══════════ TESTIMONIALS — From our community ═══════════ */}
+      {/* ═══════════ MARKETPLACE — honest dual-audience section ═══════════ */}
       <div className="mb-12">
-        <p className="nl-eyebrow text-center">From our community</p>
-        <h2 className="text-center text-2xl sm:text-3xl font-bold text-ink mb-2">Homeowners trust Naili</h2>
-        <p className="text-center text-sm text-ink-500 mb-8 max-w-lg mx-auto">Real estimates from real people planning their next project.</p>
-        <div className="grid gap-5 sm:grid-cols-3">
-          {[
-            {
-              quote: 'Naili saved me hours of research. The estimate was within $500 of what I actually paid for my kitchen refresh.',
-              name: 'Sarah M.', location: 'Denver, CO', project: 'Kitchen Refresh',
-            },
-            {
-              quote: 'The AI-generated before/after concepts helped me visualize exactly what my kitchen would look like. I knew what I wanted before talking to any contractor.',
-              name: 'James K.', location: 'Austin, TX', project: 'Kitchen Remodel',
-            },
-            {
-              quote: 'As a contractor, I love that every lead comes with a full scope of work. No more guessing games — just clear, detailed project briefs from day one.',
-              name: 'Mike R.', location: 'Columbus, OH', project: 'Contractor Partner',
-            },
-          ].map((t) => (
-            <div key={t.name} className="rounded-[1.5rem] border border-hairline bg-canvas-50 p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift">
-              <div className="mb-3 flex items-center gap-0.5">
-                {[1,2,3,4,5].map((star) => (
-                  <svg key={star} className="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <p className="text-sm text-ink-600 leading-relaxed mb-4">&ldquo;{t.quote}&rdquo;</p>
-              <div className="flex items-center gap-3 border-t border-hairline pt-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sand-light/40 to-amber-50 text-xs font-bold text-ink">
-                  {t.name.split(' ').map(n => n[0]).join('')}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-ink">{t.name}</p>
-                  <p className="text-xs text-ink-400">{t.location} &middot; {t.project}</p>
-                </div>
-              </div>
-            </div>
-          ))}
+        <p className="nl-eyebrow text-center">Two-sided marketplace</p>
+        <h2 className="text-center text-2xl sm:text-3xl font-bold text-ink mb-2">Quotes for homeowners. Leads for pros.</h2>
+        <p className="text-center text-sm text-ink-500 mb-8 max-w-lg mx-auto">
+          One marketplace built so both sides win — no spam, no lead fees, no bait-and-switch.
+        </p>
+        <div className="grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto">
+          <div className="rounded-[1.5rem] border border-panel bg-canvas-50 p-6 shadow-soft">
+            <div className="text-3xl mb-3">🏠</div>
+            <h3 className="font-bold text-ink mb-1">For homeowners</h3>
+            <p className="text-sm text-ink-500 leading-relaxed mb-4">
+              Post your job free, get up to 3 quotes from verified local pros. Never sold, never spammed.
+            </p>
+            <Link href="/get-quotes" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas-50 transition hover:opacity-90">Get free quotes →</Link>
+          </div>
+          <div className="rounded-[1.5rem] border-2 border-emerald-500 bg-canvas-50 p-6 shadow-soft">
+            <div className="text-3xl mb-3">🔧</div>
+            <h3 className="font-bold text-ink mb-1">For contractors</h3>
+            <p className="text-sm text-ink-500 leading-relaxed mb-4">
+              Free leads. No lead fees, no bidding, no credits, no contracts — and you keep 100% of the job.
+            </p>
+            <Link href="/for-pros" className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Get free leads →</Link>
+          </div>
         </div>
       </div>
 

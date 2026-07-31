@@ -9,7 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 
 export default function Nav() {
   const pathname = usePathname();
-  const isPro = pathname?.startsWith("/pro");
+  const isPro = pathname?.startsWith("/pro") || pathname?.startsWith("/for-pros");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -69,15 +69,18 @@ export default function Nav() {
         <nav className="hidden items-center gap-1 md:flex">
           {isPro ? (
             <>
-              <NavLink href="/pro" dark>Overview</NavLink>
-              <NavLink href="/pro#access" dark>Request Access</NavLink>
+              <NavLink href="/for-pros" dark>Free Leads</NavLink>
+              <NavLink href="/pricing" dark>Pricing</NavLink>
+              <NavLink href="/how-it-works" dark>How It Works</NavLink>
+              <NavLink href="/trust" dark>Trust</NavLink>
               <Link href="/" className="ml-3 px-4 py-2 text-sm text-canvas-50/70 transition hover:text-canvas-50">Homeowner site →</Link>
             </>
           ) : (
             <>
               <NavLink href="/my-projects">My Projects</NavLink>
               <NavLink href="/get-quotes">Get Quotes</NavLink>
-              <NavLink href="/pro">For Pros</NavLink>
+              <NavLink href="/how-it-works">How It Works</NavLink>
+              <NavLink href="/for-pros">For Pros</NavLink>
 
               {!loading && user ? (
                 <div className="relative ml-3" ref={accountRef}>
@@ -146,8 +149,10 @@ export default function Nav() {
             <nav className="flex flex-col gap-0.5">
               {isPro ? (
                 <>
-                  <MobileNavLink href="/pro" dark>Overview</MobileNavLink>
-                  <MobileNavLink href="/pro#access" dark>Request Access</MobileNavLink>
+                  <MobileNavLink href="/for-pros" dark>Free Leads</MobileNavLink>
+                  <MobileNavLink href="/pricing" dark>Pricing</MobileNavLink>
+                  <MobileNavLink href="/how-it-works" dark>How It Works</MobileNavLink>
+                  <MobileNavLink href="/trust" dark>Trust</MobileNavLink>
                   <div className="my-2 h-px bg-white/10" />
                   <MobileNavLink href="/" dark>Homeowner site →</MobileNavLink>
                 </>
@@ -155,7 +160,8 @@ export default function Nav() {
                 <>
                   <MobileNavLink href="/my-projects">My Projects</MobileNavLink>
                   <MobileNavLink href="/get-quotes">Get Quotes</MobileNavLink>
-                  <MobileNavLink href="/pro">For Pros</MobileNavLink>
+                  <MobileNavLink href="/how-it-works">How It Works</MobileNavLink>
+                  <MobileNavLink href="/for-pros">For Pros</MobileNavLink>
                   <div className="my-2 h-px bg-hairline" />
                   {!loading && user && (
                     <div className="flex items-center gap-3 rounded-xl bg-canvas-200 px-4 py-3 mb-1">

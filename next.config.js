@@ -21,16 +21,18 @@ const nextConfig = {
  },
  async redirects() {
   return [
-   { source: '/connect', destination: '/pro', permanent: false },
+   { source: '/connect', destination: '/for-pros', permanent: false },
+   { source: '/pro', destination: '/for-pros', permanent: false },
+   { source: '/pro/:path*', destination: '/for-pros', permanent: false },
+   { source: '/for-contractors', destination: '/for-pros', permanent: false },
    { source: '/dashboard', destination: '/my-projects', permanent: false },
-   { source: '/for-contractors', destination: '/pro', permanent: false },
    { source: '/shield', destination: '/vision/start', permanent: false },
    { source: '/shield/:path*', destination: '/vision/start', permanent: false },
    { source: '/auth/:path*', destination: '/', permanent: false },
    { source: '/cost-guides', destination: '/', permanent: false },
    { source: '/cost-guides/:path*', destination: '/', permanent: false },
    { source: '/share/:path*', destination: '/my-projects', permanent: false },
-   { source: '/admin/:path*', destination: '/pro', permanent: false },
+   { source: '/admin/:path*', destination: '/for-pros', permanent: false },
   ];
  },
  images: {

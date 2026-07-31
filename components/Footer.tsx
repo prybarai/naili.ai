@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export default function Footer() {
   const pathname = usePathname();
-  const isPro = pathname?.startsWith("/pro");
+  const isPro = pathname?.startsWith("/pro") || pathname?.startsWith("/for-pros");
 
   return (
     <footer
@@ -35,24 +35,28 @@ export default function Footer() {
             <div>
               <p className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3">Product</p>
               <div className="space-y-2.5 text-sm">
-                <Link href="/" className="block text-white/40 hover:text-white transition-colors">Estimate</Link>
+                <Link href="/get-quotes" className="block text-white/40 hover:text-white transition-colors">Get Quotes</Link>
+                <Link href="/services" className="block text-white/40 hover:text-white transition-colors">Services</Link>
                 <Link href="/blog" className="block text-white/40 hover:text-white transition-colors">Cost Guides</Link>
                 <Link href="/cities" className="block text-white/40 hover:text-white transition-colors">City Guides</Link>
                 <Link href="/calculators" className="block text-white/40 hover:text-white transition-colors">Calculators</Link>
-                <Link href="/pro" className="block text-white/40 hover:text-white transition-colors">For Pros</Link>
               </div>
             </div>
             <div>
-              <p className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3">Account</p>
+              <p className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3">For Pros</p>
               <div className="space-y-2.5 text-sm">
-                <Link href="/my-projects" className="block text-white/40 hover:text-white transition-colors">My Projects</Link>
-                <Link href="/get-quotes" className="block text-white/40 hover:text-white transition-colors">Get Quotes</Link>
-                <Link href="/auth/login" className="block text-white/40 hover:text-white transition-colors">Sign In</Link>
+                <Link href="/for-pros" className="block text-white/40 hover:text-white transition-colors">Free Leads</Link>
+                <Link href="/how-it-works" className="block text-white/40 hover:text-white transition-colors">How It Works</Link>
+                <Link href="/pricing" className="block text-white/40 hover:text-white transition-colors">Pricing</Link>
+                <Link href="/trust" className="block text-white/40 hover:text-white transition-colors">Trust &amp; Safety</Link>
+                <Link href="/faq" className="block text-white/40 hover:text-white transition-colors">FAQ</Link>
               </div>
             </div>
             <div>
               <p className="text-xs font-bold text-white/60 uppercase tracking-wider mb-3">Company</p>
               <div className="space-y-2.5 text-sm">
+                <Link href="/my-projects" className="block text-white/40 hover:text-white transition-colors">My Projects</Link>
+                <Link href="/terms" className="block text-white/40 hover:text-white transition-colors">Terms of Service</Link>
                 <Link href="/privacy" className="block text-white/40 hover:text-white transition-colors">Privacy Policy</Link>
                 <span className="block text-white/20 text-xs cursor-default">&copy; {new Date().getFullYear()} Naili Labs</span>
               </div>

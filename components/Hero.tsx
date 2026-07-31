@@ -96,10 +96,10 @@ export default function Hero() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                href="#how-it-works"
+                href="/for-pros"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3.5 sm:py-4 text-base font-medium text-white/90 backdrop-blur-sm transition-all hover:border-white/30 hover:bg-white/5 active:scale-95"
               >
-                See how it works
+                I&apos;m a pro — get free leads
               </Link>
             </div>
 
@@ -113,20 +113,21 @@ export default function Hero() {
             </p>
           </div>
 
-          {/* Floating stat cards */}
+          {/* Floating info cards — honest, no fabricated numbers */}
           <div
             className={`absolute bottom-24 right-10 hidden flex-col gap-3 transition-all delay-500 duration-1000 lg:flex ${
               loaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
             }`}
           >
             <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3.5 backdrop-blur-xl">
-              <div className="text-xs font-medium text-white/50">Estimated cost</div>
-              <div className="text-xl font-bold text-white">$4,200 – $6,800</div>
+              <div className="text-xs font-medium text-white/50">For homeowners</div>
+              <div className="text-lg font-bold text-white">Up to 3 free quotes</div>
+              <div className="text-xs font-semibold text-mint">From verified pros</div>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-3.5 backdrop-blur-xl">
-              <div className="text-xs font-medium text-white/50">Materials list</div>
-              <div className="text-lg font-bold text-white">12 items</div>
-              <div className="text-xs font-semibold text-mint">Ready to shop</div>
+              <div className="text-xs font-medium text-white/50">For contractors</div>
+              <div className="text-lg font-bold text-white">Leads are free</div>
+              <div className="text-xs font-semibold text-mint">No fees. No bidding.</div>
             </div>
           </div>
         </div>
