@@ -58,6 +58,9 @@ export default function Footer() {
                 <Link href="/my-projects" className="block text-white/40 hover:text-white transition-colors">My Projects</Link>
                 <Link href="/terms" className="block text-white/40 hover:text-white transition-colors">Terms of Service</Link>
                 <Link href="/privacy" className="block text-white/40 hover:text-white transition-colors">Privacy Policy</Link>
+                <Link href="/contractor-agreement" className="block text-white/40 hover:text-white transition-colors">Contractor Agreement</Link>
+                <Link href="/data-deletion" className="block text-white/40 hover:text-white transition-colors">Data Deletion</Link>
+                <Link href="/cookies" className="block text-white/40 hover:text-white transition-colors">Cookie Policy</Link>
                 <span className="block text-white/20 text-xs cursor-default">&copy; {new Date().getFullYear()} Naili Labs</span>
               </div>
             </div>

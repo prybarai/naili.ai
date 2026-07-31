@@ -187,3 +187,20 @@ Multi-step request wizard shipped in `components/LeadCaptureForm.tsx` (replaces 
 **Routing config changed (`next.config.js`):** removed blanket `/pro/:path*` → `/for-pros` redirect (now only stale `/pro/success` redirects) so `/pro/dashboard` is reachable; removed `/admin/:path*` → `/for-pros` redirect so the real admin console lives at `/admin`. Middleware now protects `/my-projects`, `/pro/dashboard`, `/admin`.
 
 **Schema-column fixes** (caught during build vs 007 DDL): `contractor_profiles.contact_name` (single field, not first/last); `admin_actions.action` (not action_type); `contractor_verification_events` has NO `status` column (status moved into `detail` jsonb). All audit-trail inserts now use await+error-check (no `.catch` on supabase builder). Build green: all routes compile.
+
+---
+
+# PHASE 6 — TRUST, LEGAL, COMPLIANCE (2026-07-31) ✅ built (attorney review required)
+
+All legal pages built as DRAFT with an amber "attorney review required" banner and `robots: noindex` until cleared. **None are cleared for launch.**
+
+- **`/privacy` (rewritten):** two-sided marketplace policy — homeowner + contractor data, TCPA/SMS consent with stored consent text/timestamp/IP, lead shared only with matched pros (contact released post-accept), Prybar integration disclosure, no data selling, CCPA/CPRA rights, STOP/HELP.
+- **`/terms`:** marketplace disclaimer (Naili facilitates introductions, not a party to any contract, doesn't perform work) as a prominent amber callout, homeowner + contractor terms, no-fabricated-claims clause, acceptable use, liability limits.
+- **`/contractor-agreement`:** free-leads commitment, verification requirements, conduct standards, verified-reviews-only rule, performance/ranking, suspension & removal, independent-contractor relationship.
+- **`/cookies`:** essential-only by default; non-essential tracking requires consent banner. (No analytics key configured yet anyway.)
+- **`/data-deletion` + `/api/data-deletion`:** working CCPA/CPRA deletion request form (email, phone, scope, explicit confirm) → writes to `data_deletion_requests` (007) when live; honest manual-action fallback when not live. No fabricated "completed" status.
+- **SMS STOP/HELP (`lib/sms/inbound.ts` + `/api/sms/inbound`):** parses STOP/STOPALL/UNSUBSCRIBE/HELP/START, flips `leads.sms_consent` accordingly (schema-gated, fails soft but logs), returns reply text. Provider-agnostic; returns 501 until an SMS provider is configured. All outbound messaging docs require a "reply STOP" line.
+- **Footer Company column** now links Terms, Privacy, Contractor Agreement, Data Deletion, Cookie Policy.
+- Shared `LegalPage` layout component keeps legal pages consistent + flags attorney review.
+
+**Flagged for ACTUAL ATTORNEY review before launch:** all of the above (each page carries the banner). Do not ship as final until reviewed.
