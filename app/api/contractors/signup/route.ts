@@ -1,45 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { tableExists } from '@/lib/schema';
+import { provisionContractor } from '@/lib/prybar/client';
+
+const signupSchema = z.object({
+  first_name: z.string().min(1).max(100),
+  last_name: z.string().min(1).max(100),
+  email: z.string().email().max(200),
+  phone: z.string().max(20).optional().nullable(),
+  company_name: z.string().max(200).optional().nullable(),
+  years_experience: z.number().int().min(0).max(100).optional().nullable(),
+  license_number: z.string().max(100).optional().nullable(),
+  license_state: z.string().max(2).optional().nullable(),
+  website_url: z.string().url().max(300).optional().nullable().or(z.literal('')),
+  crew_size: z.number().int().min(1).max(10000).optional().nullable(),
+  trades: z.array(z.string()).max(20).optional().default([]),
+  service_zip_codes: z.array(z.string()).max(500).optional().default([]),
+  preferred_lead_volume: z.string().max(20).optional().nullable(),
+  insurance_cert_url: z.string().max(500).optional().nullable(),
+  sms_consent: z.boolean().default(false),
+  consent_text: z.string().max(500).optional().nullable(),
+});
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const parsed = signupSchema.parse(body);
 
-    const {
-      first_name,
-      last_name,
-      email,
-      phone,
-      company_name,
-      trades,
-      service_zip_codes,
-      years_experience,
-      license_number,
-      website_url,
-    } = body;
+    // Normalize input
+    const email = parsed.email.toLowerCase().trim();
+    const firstName = parsed.first_name.trim();
+    const lastName = parsed.last_name.trim();
+    const phone = parsed.phone?.trim() || null;
+    const companyName = parsed.company_name?.trim() || null;
+    const zipArray = Array.isArray(parsed.service_zip_codes) ? parsed.service_zip_codes : [];
+    const tradesArray = Array.isArray(parsed.trades) ? parsed.trades : [];
 
-    // Validate required fields
-    if (!first_name || !last_name || !email) {
-      return NextResponse.json(
-        { error: 'First name, last name, and email are required.' },
-        { status: 400 }
-      );
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Please enter a valid email address.' },
-        { status: 400 }
-      );
-    }
-
-    // Check for duplicate email
+    // Duplicate check (email) — prefer contractor_profiles when live, else contractor_signups
+    const profilesLive = await tableExists('contractor_profiles');
+    const dupTable = profilesLive ? 'contractor_profiles' : 'contractor_signups';
     const { data: existing } = await supabaseAdmin
-      .from('contractor_signups')
+      .from(dupTable)
       .select('id')
-      .eq('email', email.toLowerCase().trim())
+      .eq('email', email)
       .maybeSingle();
 
     if (existing) {
@@ -49,53 +53,104 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Parse ZIP codes from comma-separated string if needed
-    const zipArray = Array.isArray(service_zip_codes)
-      ? service_zip_codes
-      : typeof service_zip_codes === 'string'
-        ? service_zip_codes.split(',').map((z: string) => z.trim()).filter(Boolean)
-        : [];
+    // ── Full marketplace path (007 schema live) ──
+    if (profilesLive) {
+      const { data: profile, error } = await supabaseAdmin
+        .from('contractor_profiles')
+        .insert({
+          business_name: companyName,
+          contact_name: `${firstName} ${lastName}`.trim(),
+          email,
+          phone,
+          trades: tradesArray,
+          service_zip_codes: zipArray,
+          years_experience: parsed.years_experience ?? null,
+          license_number: parsed.license_number?.trim() || null,
+          license_state: parsed.license_state?.trim().toUpperCase() || null,
+          website_url: parsed.website_url && parsed.website_url !== '' ? parsed.website_url : null,
+          crew_size: parsed.crew_size ?? null,
+          preferred_lead_volume: parsed.preferred_lead_volume || null,
+          insurance_cert_url: parsed.insurance_cert_url || null,
+          status: 'pending_verification',
+          verification_status: 'unverified',
+          sms_consent: parsed.sms_consent,
+          consent_text: parsed.consent_text || null,
+        })
+        .select('id')
+        .single();
 
-    // Parse trades array
-    const tradesArray = Array.isArray(trades) ? trades : [];
+      if (error) {
+        console.error('contractor_profiles insert error:', error);
+        return NextResponse.json(
+          { error: 'We couldn\'t save your request right now. Please try again in a moment.' },
+          { status: 500 }
+        );
+      }
 
-    // Build the insert payload — try full insert first, fallback for missing columns
+      const profileId = profile.id;
+
+      // Log verification event (when table exists)
+      if (await tableExists('contractor_verification_events')) {
+        const { error: verr } = await supabaseAdmin.from('contractor_verification_events').insert({
+          contractor_id: profileId,
+          event_type: 'signup_submitted',
+          status: 'pending',
+          detail: { source: 'for_pros_form' },
+        });
+        if (verr) console.error('verification event insert error:', verr.message);
+      }
+
+      // Queue Prybar provisioning (idempotent outbox — when table exists)
+      await provisionContractor({
+        contractorId: profileId,
+        name: companyName || `${firstName} ${lastName}`,
+        email,
+        phone,
+        trades: tradesArray,
+        serviceZipCodes: zipArray,
+      });
+
+      return NextResponse.json({
+        success: true,
+        id: profileId,
+        status: 'pending_verification',
+        message: 'Your business is registered. We\'ll verify your license and insurance, then activate you for free leads.',
+      });
+    }
+
+    // ── Legacy fallback path (007 schema not live) ──
     const fullPayload = {
-      first_name: first_name.trim(),
-      last_name: last_name.trim(),
-      email: email.toLowerCase().trim(),
-      phone: phone?.trim() || null,
-      company_name: company_name?.trim() || null,
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      phone,
+      company_name: companyName,
       trades: tradesArray,
       service_zip_codes: zipArray,
-      years_experience: years_experience ? parseInt(years_experience, 10) : null,
-      license_number: license_number?.trim() || null,
-      website_url: website_url?.trim() || null,
+      years_experience: parsed.years_experience ?? null,
+      license_number: parsed.license_number?.trim() || null,
+      license_state: parsed.license_state?.trim().toUpperCase() || null,
+      website_url: parsed.website_url && parsed.website_url !== '' ? parsed.website_url : null,
+      crew_size: parsed.crew_size ?? null,
+      preferred_lead_volume: parsed.preferred_lead_volume || null,
+      sms_consent: parsed.sms_consent,
+      consent_text: parsed.consent_text || null,
       status: 'pending',
     };
 
-    // Try full insert
-    let result = await supabaseAdmin
-      .from('contractor_signups')
-      .insert(fullPayload)
-      .select('id')
-      .single();
-
-    // If table doesn't exist yet, try creating a minimal record in leads as fallback
+    let result = await supabaseAdmin.from('contractor_signups').insert(fullPayload).select('id').single();
     if (result.error) {
-      // Try a minimal insert (maybe some columns don't exist yet)
-      const minimalPayload = {
-        first_name: fullPayload.first_name,
-        last_name: fullPayload.last_name,
-        email: fullPayload.email,
-        phone: fullPayload.phone,
-        company_name: fullPayload.company_name,
-        status: 'pending',
-      };
-
+      // Minimal fallback (some columns may not exist)
       result = await supabaseAdmin
         .from('contractor_signups')
-        .insert(minimalPayload)
+        .insert({
+          first_name: firstName,
+          last_name: lastName,
+          email,
+          phone,
+          company_name: companyName,
+          status: 'pending',
+        })
         .select('id')
         .single();
 
@@ -111,13 +166,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       id: result.data?.id,
+      status: 'pending',
       message: 'Your request has been submitted! We\'ll review your information and be in touch soon.',
     });
   } catch (err) {
+    if (err instanceof z.ZodError) {
+      return NextResponse.json({ error: 'Please check your information and try again.' }, { status: 400 });
+    }
     console.error('Contractor signup error:', err);
-    return NextResponse.json(
-      { error: 'Something went wrong. Please try again.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 }

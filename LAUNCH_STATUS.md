@@ -151,3 +151,25 @@ Multi-step request wizard shipped in `components/LeadCaptureForm.tsx` (replaces 
 - Honest "limited coverage" states inside the wizard driven by real contractor coverage (currently none verified → amber note lives on service pages)
 
 **Known limitation (documented, not hidden):** OTP is structurally required per spec, but with no SMS provider and no 007 schema live, verification can only operate in dev mode (`DEV_BYPASS_OTP` / ConsoleSmsProvider). The create route **fails closed** (403/pending) rather than accepting unverified leads. `LAUNCH_STATUS` DDL blocker above remains THE gate for live OTP.
+
+---
+
+# PHASES 3/4/5 — CONTRACTOR + MATCHING + PRYBAR LAYER (2026-07-31) ✅ built (schema-gated)
+
+**Phase 3 — Contractor signup (schema-aware):** `/api/contractors/signup` upgraded to write a full `contractor_profiles` row (status `pending_verification`, verification `unverified`, TCPA consent captured) when the 007 schema is live, logs a `contractor_verification_events` entry, and queues Prybar provisioning via the outbox. Falls back to the legacy `contractor_signups` table when profiles table is absent (preserves current behavior; still schema-gated clean). `ForProsSignupForm` already captured the full Phase 3 fields (contact/business/trades/service area/license+state/crew/lead volume + TCPA consent). Fix: `contractor_profiles` uses `contact_name` (single field) per 007 schema, not first/last split.
+
+**Phase 4 — Matching engine (`lib/matching/engine.ts` + `worker.ts`):**
+- Ranks eligible pros (trade match → service-area → active+claimed+approved+not-paused) by composite score: decayed response speed, accept rate, win rate, review score (real reviews only), recency/round-robin boost (helps cold start), license+insurance currency.
+- Cap = **MAX 3 pros/lead** (`MAX_PROSPER_LEAD = 3`) — headline differentiator, enforced in `persistMatches`.
+- Emergency (ASAP timing) → fastest historical responders weighted heavier + 15-min response deadline.
+- `persistMatches` is idempotent (expires prior pending → replaces, never duplicates); logs every routing decision + score inputs to `routing_log`.
+- `worker.ts` = time-based rules: overdue pending → expired + reroute; no accept within 60 min → escalate (logged). Wired into `/api/leads/create` success path (routes only when OTP verified + not quarantined; routing failure never fails submission). Attribution stages `lead_created` + `matched` recorded.
+- Fixed TS: `priority` enum has no "emergency" value → emergency detection uses `preferred_timing === "asap"`.
+
+**Phase 5 — Prybar integration layer (`lib/prybar/`):**
+- `config.ts` — reads `PRYBAR_CORE_WEBHOOK_URL/SECRET`, `PRYBAR_CORE_API_URL/TOKEN`; `isPrybarConfigured()` gates ALL live calls (Hard Constraint #2: staging first, feature-flagged). Activates automatically once creds + contract exist.
+- `outbox.ts` — durable idempotent dead-letter queue (`prybar_outbox` table): every event persisted before delivery, never silently dropped, duplicate idempotency keys ignored.
+- `client.ts` — `pushLeadToPrybar` (idempotent by lead id, full detail + `source: naili` attribution; **phone/email intentionally NOT pushed by default — TCPA release happens post-accept within Prybar's privacy scope**) and `provisionContractor` (unified identity, idempotent by contractor id). Delivery = always enqueue → live webhook/API with retries+backoff when configured → clear mode status.
+- `attribution.ts` — end-to-end funnel `lead_created → matched → accepted → prybar_record → prybar_activated → prybar_paid`; `recordAttribution` hard-wired into lead create (soft-fail, never blocks); `getAttributionFunnel()` for the admin dashboard. Naili→Prybar paid conversion is the single KPII.
+
+**All Phase 3/4/5 code fails closed when 007 schema is not live** (returns null/empty/skips) — nothing errors, nothing corrupts, and it lights up the moment the owner runs `007_marketplace_schema.sql`.

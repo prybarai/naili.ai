@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "../../../../lib/supabase/admin";
 import { validateOtpToken, normalizePhone } from "@/lib/otp";
+import { recordAttribution } from "@/lib/prybar/attribution";
+import { routeLead } from "@/lib/matching/engine";
 import { scoreLead, isDuplicateLead, rateLimit } from "@/lib/leadHygiene";
 import { columnExists, marketplaceEnabled } from "@/lib/schema";
 
@@ -248,6 +250,35 @@ export async function POST(req: NextRequest) {
     }
 
     // If deduped, note it but still return success (the lead already exists).
+    if (data?.id) {
+      await recordAttribution({
+        leadId: data.id,
+        stage: "lead_created",
+        detail: { source: parsed.source, category: parsed.project_type || null, otp: otpStatus },
+      });
+
+      // Route to pros (max 3) when schema live + lead is routable
+      // (OTP verified, not quarantined/blocked). Fail-soft: routing
+      // failure never fails the lead submission.
+      const routable = otpStatus === "verified" && quarantine !== true;
+      if (routable) {
+        const routing = await routeLead({
+          leadId: data.id,
+          projectType: (data.project_type as string) || parsed.project_type || null,
+          zipCode: (data.zip_code as string) || parsed.zip_code || null,
+          isEmergency: parsed.preferred_timing === "asap",
+          budgetRange: parsed.budget_range || null,
+        });
+        if (routing && routing.matched > 0) {
+          await recordAttribution({
+            leadId: data.id,
+            stage: "matched",
+            detail: { count: routing.matched, candidates: routing.candidates },
+          });
+        }
+      }
+    }
+
     return NextResponse.json({
       lead: data,
       success: true,
