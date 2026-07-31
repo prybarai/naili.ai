@@ -118,3 +118,36 @@ Explicit, unbundled checkbox on the lead form: "I agree to be contacted by up to
 - **Mobile first.** (Hard Constraint #3)
 - **Speed to lead is the product.** (Hard Constraint #4)
 - **Free means free.** (Hard Constraint #5)
+
+---
+
+# PHASE 2 — HOMEOWNER LEAD FLOW (2026-07-31) ✅ built
+
+Multi-step request wizard shipped in `components/LeadCaptureForm.tsx` (replaces old 4-step form on `/get-quotes`). Works with the existing AI-estimate integration (accepts `project`/`zip`/`category`/`estimate` search params from `/vision` and the homepage wizard, keeps estimate flow intact). Mobile-first, one question per screen, linear wizard with progress bar, back button, state preserved in component state across refresh.
+
+**Wizard steps (sub-60s target):**
+1. Category — 20-trade icon grid, searchable
+2. Per-trade qualifying questions (driven by `lib/trades.ts` config: HVAC system/age/symptom/repair-vs-replace, plumbing fixture/type/emergency, etc.), single/multi/text/number types, required where the trade config marks them
+3. Photos — optional, up to 4, signed upload via `/api/leads/upload-url` → Supabase Storage `lead-images` bucket (works even before 007 schema applied; Storage is not DDL-gated)
+4. Address (optional) + ZIP (required, 5-digit)
+5. Timeline — emergency / this week / this month / planning
+6. Budget range — optional, skippable (maps to `budget_range`; explicit choice now overrides the estimate-derived default in `/api/leads/create`)
+7. Contact — name, email, valid phone
+8. **Phone OTP verification + TCPA consent** — lead cannot be created without both
+
+**Backend built:**
+- `lib/otp.ts` — pluggable transports (ConsoleSmsProvider dev / TwilioSmsProvider config-ready / ResendEmailProvider key-gated), HMAC-signed short-lived OTP token, `normalizePhone`, `validateOtpToken`. Fails closed when schema missing.
+- `lib/leadHygiene.ts` — `scoreLead` (disposable email, invalid number, test patterns, honeypot → clean/suspect/blocked), `isDuplicateLead` (phone+category within 72h), `rateLimit` (in-memory per-IP).
+- `lib/schema.ts` — table/column presence detection, in-process cache, `marketplaceEnabled()`. Fixed: awaited `tableExists` calls (TS).
+- `/api/leads/otp/request` — rate-limited, returns delivered/channel/devOnly.
+- `/api/leads/otp/verify` — returns short-lived `otpToken`.
+- `/api/leads/upload-url` — signed upload URL + public URL; fixed `createSignedUploadUrl` contentType option (not in this Supabase storage lib version).
+- `/api/leads/create` — **requires OTP token when marketplace live (403 if unverified), requires TCPA `sms_consent` (400 if not)**; runs hygiene (quarantines suspect to admin, never routes); accepts `qualifying_answers`/`photo_urls`/`budget_range`/honeypot; preserves legacy project/estimate enrichment + tiered fall-back insert (full→core→minimal). When schema not live → `otp_status: "pending"` (fail-closed, never routable).
+- Success page `/get-quotes/success` — maps 20 trade slugs to readable labels for a clean confirmation message.
+
+**Still pending in Phase 2 (needs 007 schema live or provider creds):**
+- Email + SMS confirmation to homeowner (no Resend/SMS provider keys)
+- Checked "manage my request" link on confirmation (needs lead `id` returned + `my-projects` wiring)
+- Honest "limited coverage" states inside the wizard driven by real contractor coverage (currently none verified → amber note lives on service pages)
+
+**Known limitation (documented, not hidden):** OTP is structurally required per spec, but with no SMS provider and no 007 schema live, verification can only operate in dev mode (`DEV_BYPASS_OTP` / ConsoleSmsProvider). The create route **fails closed** (403/pending) rather than accepting unverified leads. `LAUNCH_STATUS` DDL blocker above remains THE gate for live OTP.

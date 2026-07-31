@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { absoluteUrl } from "@/lib/site";
+import { getTrade } from "@/lib/trades";
 
 export const metadata: Metadata = {
   title: "Request Submitted — Naili",
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 
 function formatCategory(cat?: string): string {
   if (!cat) return "home project";
+  const trade = getTrade(cat);
+  if (trade) return trade.label.toLowerCase();
   const map: Record<string, string> = {
     bathroom: "bathroom remodel",
     kitchen: "kitchen remodel",
