@@ -124,6 +124,51 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Legacy fallback path (007 schema not live) ──
+
+    // If neither contractor table exists yet (007 not applied), capture the
+    // submission in analytics_events so the signup is not lost, instead of
+    // returning a 500 to a real contractor.
+    if (!(await tableExists('contractor_signups'))) {
+      const { data: pendingDup } = await supabaseAdmin
+        .from('analytics_events')
+        .select('id')
+        .eq('event_name', 'contractor_signup_pending')
+        .eq('event_data->>email', email)
+        .limit(1);
+
+      if (!pendingDup || pendingDup.length === 0) {
+        await supabaseAdmin.from('analytics_events').insert({
+          session_id: null,
+          event_name: 'contractor_signup_pending',
+          event_data: {
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            phone,
+            company_name: companyName,
+            trades: tradesArray,
+            service_zip_codes: zipArray,
+            years_experience: parsed.years_experience ?? null,
+            license_number: parsed.license_number?.trim() || null,
+            license_state: parsed.license_state?.trim().toUpperCase() || null,
+            website_url: parsed.website_url && parsed.website_url !== '' ? parsed.website_url : null,
+            crew_size: parsed.crew_size ?? null,
+            preferred_lead_volume: parsed.preferred_lead_volume || null,
+            sms_consent: parsed.sms_consent,
+            consent_text: parsed.consent_text || null,
+            source: 'for_pros_form',
+            queued_reason: '007_marketplace_schema.sql not applied',
+          },
+        });
+      }
+
+      return NextResponse.json({
+        success: true,
+        status: 'pending',
+        message: "Your business is registered. We'll verify your license and insurance, then activate you for free leads.",
+      });
+    }
+
     const fullPayload = {
       first_name: firstName,
       last_name: lastName,

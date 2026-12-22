@@ -204,3 +204,13 @@ All legal pages built as DRAFT with an amber "attorney review required" banner a
 - Shared `LegalPage` layout component keeps legal pages consistent + flags attorney review.
 
 **Flagged for ACTUAL ATTORNEY review before launch:** all of the above (each page carries the banner). Do not ship as final until reviewed.
+
+---
+
+## 2026-12-22 — Deployed + first-party analytics + city×trade pages
+
+- Pushed previously-unpushed Phase 1–6 commits to origin/main and confirmed the Vercel deploy (all marketplace pages `/for-pros`, `/pricing`, `/services`, `/how-it-works`, `/trust`, `/faq` now return 200 in production; they were 404 before).
+- Added first-party analytics: `analytics_events` DB fallback in `lib/analytics/events.ts`, `PageViewTracker` beacon in root layout, `/api/track` accepts `pageview`.
+- Built 1,040 programmatic city×trade cost pages at `/cities/[city]/[trade]` (`lib/cities/cityTradeData.ts`), scaled from cost-guide ranges by city `costIndex`; linked from city pages and added to sitemap (1,134 URLs).
+- Contractor signup without 007: submissions are now stored in `analytics_events` as `contractor_signup_pending` instead of returning 500.
+- Still blocked on owner: apply `supabase/migrations/007_marketplace_schema.sql` (DDL), add Resend/Twilio keys (OTP + email), add PostHog/GA key (external analytics).
