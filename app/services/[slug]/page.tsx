@@ -42,6 +42,32 @@ export default function ServicePage({ params }: ServicePageProps) {
 
   return (
     <main className="bg-canvas-50 text-ink">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "Service",
+              name: `${trade.label} Quotes`,
+              serviceType: trade.label,
+              provider: { "@type": "Organization", name: "Naili" },
+              description: `Get up to 3 free quotes from verified local ${trade.label.toLowerCase()} pros on Naili.`,
+              areaServed: "US",
+              url: absoluteUrl(`/services/${trade.slug}`),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+                { "@type": "ListItem", position: 2, name: "Services", item: absoluteUrl("/services") },
+                { "@type": "ListItem", position: 3, name: trade.label },
+              ],
+            },
+          ]),
+        }}
+      />
       <section className="mx-auto max-w-6xl px-4 pt-24 pb-12 sm:px-6 md:px-10">
         <nav className="text-xs text-ink-400 mb-4" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-ink-600">Home</Link>

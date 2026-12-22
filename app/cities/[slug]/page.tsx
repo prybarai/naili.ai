@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TOP_50_CITIES } from '@/lib/cities/cityData';
 import { COST_GUIDE_MAP } from '@/lib/costGuides';
+import { TRADES } from '@/lib/trades';
+import { tradeCostPath } from '@/lib/cities/cityTradeData';
 
 interface CityPageProps {
   params: { slug: string };
@@ -454,6 +456,23 @@ export default function CityPage({ params }: CityPageProps) {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Local trade cost links */}
+      <section className="max-w-6xl mx-auto px-4 py-12">
+        <h2 className="text-2xl font-bold mb-2">What home services cost in {city.name}</h2>
+        <p className="text-ink-600 mb-6">Local planning ranges for each trade, adjusted for {city.name}&rsquo;s cost index.</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {TRADES.map((t) => (
+            <Link
+              key={t.slug}
+              href={tradeCostPath(city.slug, t.slug)}
+              className="text-sm text-ink-600 hover:text-sand-dark hover:underline underline-offset-2 transition-colors"
+            >
+              {t.emoji} {t.label} cost
+            </Link>
+          ))}
         </div>
       </section>
 

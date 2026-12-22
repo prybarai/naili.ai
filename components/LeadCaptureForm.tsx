@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -157,6 +157,22 @@ export default function LeadCaptureForm({ projectId, zip, category: initialCateg
     }
   }, [initialCategory, category]);
 
+  // Track drop-off when a user leaves mid-wizard without submitting.
+  const submittedRef = useRef(false);
+  useEffect(() => {
+    const onLeave = () => {
+      if (!submittedRef.current && screenIndex > 0) {
+        fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "lead_wizard_dropoff", properties: { step: currentScreen?.id, index: screenIndex } }),
+        }).catch(() => {});
+      }
+    };
+    window.addEventListener("pagehide", onLeave);
+    return () => window.removeEventListener("pagehide", onLeave);
+  }, [screenIndex, currentScreen?.id]);
+
   function canAdvance(): boolean {
     const id = currentScreen?.id;
     if (id === "category") return !!category;
@@ -264,7 +280,15 @@ export default function LeadCaptureForm({ projectId, zip, category: initialCateg
       return;
     }
     setError("");
-    if (screenIndex < screens.length - 1) setScreenIndex(screenIndex + 1);
+    if (screenIndex < screens.length - 1) {
+      // Analytics: track each wizard step server-side
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: "lead_wizard_step", properties: { step: currentScreen?.id, index: screenIndex } }),
+      }).catch(() => {});
+      setScreenIndex(screenIndex + 1);
+    }
   }
 
   function back() {
@@ -312,6 +336,7 @@ export default function LeadCaptureForm({ projectId, zip, category: initialCateg
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      submittedRef.current = true;
       router.push(`/get-quotes/success?name=${encodeURIComponent(firstName.trim())}&category=${encodeURIComponent(category || "")}`);
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");

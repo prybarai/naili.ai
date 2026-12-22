@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { tableExists } from '@/lib/schema';
 import { recordAttribution } from '@/lib/prybar/attribution';
 import { pushLeadToPrybar } from '@/lib/prybar/client';
+import { trackEvent } from '@/lib/analytics/events';
 
 // Accept / decline a matched lead on behalf of the authenticated contractor.
 // Identifies the contractor by their auth user id (passed as contractorId for
@@ -112,6 +113,11 @@ export async function POST(
         });
       }
 
+      await trackEvent({
+        event: 'lead_accepted',
+        properties: { lead_id: match.lead_id, contractor_id: contractorId, prybar_mode: prybar.mode },
+      });
+
       return NextResponse.json({
         success: true,
         decision: 'accepted',
@@ -136,6 +142,11 @@ export async function POST(
       reason: decline_reason,
     });
     if (logErr) console.error('routing_log insert error:', logErr.message);
+
+    await trackEvent({
+      event: 'lead_declined',
+      properties: { lead_id: match.lead_id, contractor_id: contractorId, reason: decline_reason },
+    });
 
     return NextResponse.json({ success: true, decision: 'declined' });
   } catch (err) {

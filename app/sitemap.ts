@@ -45,5 +45,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...servicePages, ...guidePages, ...cityPages];
+  const cityTradePages = TOP_50_CITIES.flatMap((city) =>
+    TRADE_SLUGS.map((slug) => ({
+      url: `https://www.naili.ai/cities/${city.slug}/${slug}`,
+      lastModified: new Date("2026-07-13"),
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    }))
+  );
+
+  return [...staticPages, ...servicePages, ...guidePages, ...cityPages, ...cityTradePages];
 }

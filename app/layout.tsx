@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import Shell from "@/components/Shell";
+import PageViewTracker from "@/components/PageViewTracker";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 export const metadata: Metadata = {
@@ -50,6 +51,7 @@ export default function RootLayout({
      </Shell>
     </AuthProvider>
     <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ""} />
+    <PageViewTracker />
    </body>
   </html>
  );

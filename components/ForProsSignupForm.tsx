@@ -89,6 +89,14 @@ export default function ForProsSignupForm() {
 
   const stepIndex = step === "contact" ? 0 : step === "business" ? 1 : step === "trades" ? 2 : 3;
 
+  const trackStep = (s: string) => {
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "contractor_signup_step", properties: { step: s, index: stepIndex } }),
+    }).catch(() => {});
+  };
+
   if (step === "success") {
     return (
       <div className="text-center py-8 sm:py-10">
@@ -168,7 +176,7 @@ export default function ForProsSignupForm() {
               className="w-full rounded-xl border border-panel bg-canvas-50 px-4 py-3 text-base text-ink placeholder:text-ink-400 focus:border-ink/30 focus:outline-none focus:ring-2 focus:ring-ink/10 transition" />
             <p className="mt-1 text-xs text-ink-400">Enter your cell to accept leads from your phone in one tap.</p>
           </div>
-          <button onClick={() => setStep("business")} disabled={!canAdvanceContact}
+          <button onClick={() => { trackStep("business"); setStep("business"); }} disabled={!canAdvanceContact}
             className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-base font-semibold text-canvas-50 shadow-md transition hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
             Continue <ArrowRight className="h-4 w-4" />
           </button>
@@ -222,7 +230,7 @@ export default function ForProsSignupForm() {
               className="flex items-center justify-center gap-2 rounded-xl border border-panel bg-canvas-50 px-5 py-3.5 text-base font-medium text-ink-600 transition hover:bg-canvas-100 active:scale-95">
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
-            <button onClick={() => setStep("trades")}
+            <button onClick={() => { trackStep("trades"); setStep("trades"); }}
               className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-base font-semibold text-canvas-50 shadow-md transition hover:opacity-90 active:scale-95">
               Continue <ArrowRight className="h-4 w-4" />
             </button>

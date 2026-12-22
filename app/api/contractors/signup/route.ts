@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { tableExists } from '@/lib/schema';
 import { provisionContractor } from '@/lib/prybar/client';
+import { trackEvent } from '@/lib/analytics/events';
 
 const signupSchema = z.object({
   first_name: z.string().min(1).max(100),
@@ -107,6 +108,11 @@ export async function POST(req: NextRequest) {
         phone,
         trades: tradesArray,
         serviceZipCodes: zipArray,
+      });
+
+      await trackEvent({
+        event: 'contractor_signup_submitted',
+        properties: { trader_count: tradesArray.length, zip_count: zipArray.length, source: 'for_pros_form' },
       });
 
       return NextResponse.json({
