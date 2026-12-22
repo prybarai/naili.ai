@@ -20,9 +20,11 @@ const _columnCache = new Map<string, Set<string>>();
 export async function tableExists(table: string): Promise<boolean> {
   if (_tableCache.has(table)) return _tableCache.get(table) === true;
   try {
+    // NOTE: do NOT use `head: true` here — PostgREST returns 204 with no error
+    // for a missing table on HEAD requests, which made this always return true.
     const { error } = await supabaseAdmin
       .from(table)
-      .select("id", { head: true, count: "exact" })
+      .select("id")
       .limit(1);
     if (error) {
       _tableCache.set(table, false);
@@ -45,9 +47,10 @@ export async function columnExists(table: string, column: string): Promise<boole
   // presence check that works with the service-role key (no information_schema
   // grants needed).
   try {
+    // Same caveat as tableExists: no `head: true`.
     const { error } = await supabaseAdmin
       .from(table)
-      .select(column, { head: true, count: "exact" })
+      .select(column)
       .limit(1);
     if (error) {
       // Column missing OR table missing — either way, treat as unavailable.
